@@ -1,5 +1,21 @@
 # Getting Started
 
+## Deploying on Railway
+
+1. Create a Railway project from this GitHub repository. Railway builds the included `Dockerfile`.
+2. Add a MySQL service and use its service name `MySQL` (or update the variable references below to match its name).
+3. In the application service, add these variables:
+
+   | Variable | Value |
+   | --- | --- |
+   | `DB_URL` | `jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/${{MySQL.MYSQLDATABASE}}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true` |
+   | `DB_USERNAME` | `${{MySQL.MYSQLUSER}}` |
+   | `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
+
+Railway supplies `PORT` automatically. On its first start, the app imports
+`data/demo-products.csv` only when the products table is empty; it won't overwrite
+an existing catalog.
+
 ## Database configuration
 
 The application connects to a local MySQL database named `recommender_db` by default.
