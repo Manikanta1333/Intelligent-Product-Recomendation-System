@@ -1,32 +1,15 @@
 # Getting Started
 
-## Deploying on Railway
+## Deploying the static frontend on Vercel
 
-1. Create a Railway project from this GitHub repository, using the repository root. Railway builds the included `Dockerfile`.
-2. Add a MySQL service and use its service name `MySQL` (or update the variable references below to match its name).
-3. In the application service, add these variables:
+1. Import this GitHub repository into Vercel.
+2. Set the project root directory to `frontend` and the framework preset to **Other**.
+3. Deploy. Vercel serves the bundled demo catalog and the product-browsing and popular-picks pages.
 
-   | Variable | Value |
-   | --- | --- |
-   | `DB_URL` | `jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/${{MySQL.MYSQLDATABASE}}?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true` |
-   | `DB_USERNAME` | `${{MySQL.MYSQLUSER}}` |
-   | `DB_PASSWORD` | `${{MySQL.MYSQLPASSWORD}}` |
-
-Railway supplies `PORT` automatically. On its first start, the app imports
-`data/demo-products.csv` only when the products table is empty; it won't overwrite
-an existing catalog.
-
-## Deploying the browsing frontend on Vercel
-
-Deploy the same GitHub repository as a separate Vercel project:
-
-1. Set the Vercel project root directory to `frontend` and the framework preset to **Other**.
-2. Add the `BACKEND_URL` environment variable with the public HTTPS origin of the Railway application, without a trailing slash.
-3. Deploy. Vercel serves the static browsing pages and proxies their product and recommendation requests to Railway.
-
-This frontend currently covers product browsing and public recommendations only.
-Login, cart, checkout, orders, and profile remain in the Spring application and
-aren't part of the Vercel frontend.
+The static frontend does not need a backend URL or database. It displays the
+sample catalog from `frontend/demo-products.csv`; its recommendations are ranked
+by the sample products' ratings. Personalized recommendations and features such
+as login, cart, and checkout still require the Spring backend.
 
 ## Database configuration
 

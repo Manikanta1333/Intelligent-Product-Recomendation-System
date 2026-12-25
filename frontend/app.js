@@ -5,16 +5,81 @@ const pageSize = 12;
 let products = [];
 let currentPage = 1;
 
-async function getJson(path) {
-  const response = await fetch(path, { headers: { Accept: "application/json" } });
-  if (!response.ok) {
-    throw new Error(`The product service returned ${response.status}.`);
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let quoted = false;
+  const source = text.replace(/^\uFEFF/, "");
+
+  for (let i = 0; i < source.length; i += 1) {
+    const character = source[i];
+    if (quoted) {
+      if (character === '"' && source[i + 1] === '"') {
+        field += '"';
+        i += 1;
+      } else if (character === '"') {
+        quoted = false;
+      } else {
+        field += character;
+      }
+    } else if (character === '"' && field.length === 0) {
+      quoted = true;
+    } else if (character === ",") {
+      row.push(field);
+      field = "";
+    } else if (character === "\n") {
+      row.push(field.replace(/\r$/, ""));
+      rows.push(row);
+      row = [];
+      field = "";
+    } else {
+      field += character;
+    }
   }
-  return response.json();
+  if (quoted) throw new Error("The demo catalog contains an unterminated CSV field.");
+  if (field.length || row.length) {
+    row.push(field.replace(/\r$/, ""));
+    rows.push(row);
+  }
+
+  const header = rows.shift()?.map((value) => value.trim());
+  const required = ["product_id", "discount", "name", "main_category", "image", "ratings", "no_of_ratings", "actual_price", "brand"];
+  if (!header || required.some((column) => !header.includes(column))) {
+    throw new Error("The demo catalog is missing required columns.");
+  }
+
+  return rows.filter((values) => values.length > 1).map((values) => {
+    if (values.length !== header.length) throw new Error("The demo catalog contains an invalid row.");
+    const record = Object.fromEntries(header.map((column, index) => [column, values[index].trim()]));
+    return {
+      productId: Number(record.product_id),
+      discount: Number(record.discount) || 0,
+      name: record.name,
+      mainCategory: record.main_category,
+      image: record.image,
+      ratings: Number(record.ratings),
+      noOfRatings: Number(record.no_of_ratings),
+      actualPrice: Number(record.actual_price),
+      brand: record.brand
+    };
+  });
+}
+
+async function getCatalog() {
+  const response = await fetch("/demo-products.csv", { headers: { Accept: "text/csv" } });
+  if (!response.ok) throw new Error(`The demo catalog returned ${response.status}.`);
+  return parseCsv(await response.text());
 }
 
 function price(value) {
   return `₹${Number(value || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+}
+
+function saleValue(product) {
+  const actual = Number(product.actualPrice) || 0;
+  const discount = Math.max(0, Number(product.discount) || 0);
+  return actual * (1 - discount / 100);
 }
 
 function setStatus(message, isError = false) {
@@ -81,7 +146,7 @@ function makeProductCard(product) {
   sale.className = "sale-price";
   const discount = Math.max(0, Number(product.discount) || 0);
   const actual = Number(product.actualPrice) || 0;
-  sale.textContent = price(actual * (1 - discount / 100));
+  sale.textContent = price(saleValue(product));
   prices.append(sale);
   if (discount > 0) {
     const original = document.createElement("span");
@@ -111,9 +176,9 @@ function renderPage(items) {
   if (sortBy === "rating") {
     visible.sort((a, b) => (Number(b.ratings) || 0) - (Number(a.ratings) || 0));
   } else if (sortBy === "price-low") {
-    visible.sort((a, b) => Number(a.actualPrice) - Number(b.actualPrice));
+    visible.sort((a, b) => saleValue(a) - saleValue(b));
   } else if (sortBy === "price-high") {
-    visible.sort((a, b) => Number(b.actualPrice) - Number(a.actualPrice));
+    visible.sort((a, b) => saleValue(b) - saleValue(a));
   }
 
   const count = document.getElementById("product-count");
@@ -180,12 +245,16 @@ function bindFilters() {
 
 async function loadProducts() {
   try {
-    const path = pageView === "recommendations" ? "/api/recommendations" : "/api/products";
-    products = await getJson(path);
-    if (!Array.isArray(products)) throw new Error("The product service returned an invalid response.");
+    products = await getCatalog();
     if (pageView === "browse") {
       fillCategories(products);
       bindFilters();
+    } else {
+      products = products
+        .slice()
+        .sort((a, b) => (Number(b.ratings) || 0) - (Number(a.ratings) || 0)
+          || (Number(b.noOfRatings) || 0) - (Number(a.noOfRatings) || 0))
+        .slice(0, 8);
     }
     renderPage(products);
   } catch (error) {
