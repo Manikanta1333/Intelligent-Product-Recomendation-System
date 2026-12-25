@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12251f">
+  <title>MD Store | Smart product picks</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body data-view="browse">
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="MD Store home"><span class="brand-mark">M</span> MD Store</a>
+    <nav aria-label="Main navigation">
+      <a class="active" href="/">Browse</a>
+      <a href="/recommendations">Recommendations</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Thoughtful finds, made simple</p>
+        <h1>Find something<br><span>worth keeping.</span></h1>
+        <p class="hero-copy">Browse a handpicked catalog and discover products that fit your next idea.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true"><span>✦</span><strong>Good<br>things<br>inside</strong></div>
+    </section>
+
+    <section class="catalog" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">The collection</p>
+          <h2 id="catalog-title">Explore products</h2>
+        </div>
+        <p id="product-count" class="muted" aria-live="polite"></p>
+      </div>
+
+      <form id="search-form" class="filters">
+        <label class="search-field">
+          <span class="sr-only">Search products</span>
+          <input id="search-input" type="search" placeholder="Search products or brands">
+          <span aria-hidden="true">⌕</span>
+        </label>
+        <label>
+          <span class="sr-only">Category</span>
+          <select id="category-filter">
+            <option value="">All categories</option>
+          </select>
+        </label>
+        <label>
+          <span class="sr-only">Sort products</span>
+          <select id="sort-filter">
+            <option value="featured">Featured</option>
+            <option value="rating">Top rated</option>
+            <option value="price-low">Price: low to high</option>
+            <option value="price-high">Price: high to low</option>
+          </select>
+        </label>
+        <button class="button button-dark" type="submit">Search</button>
+      </form>
+
+      <p id="page-status" class="status" role="status">Loading the collection…</p>
+      <div id="product-grid" class="product-grid" aria-live="polite"></div>
+      <div id="pagination" class="pagination" aria-label="Product pages"></div>
+    </section>
+  </main>
+
+  <footer><span>MD Store</span><span>Find your next favorite.</span></footer>
+</body>
+</html>

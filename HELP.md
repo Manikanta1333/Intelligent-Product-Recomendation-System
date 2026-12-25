@@ -1,5 +1,16 @@
 # Getting Started
 
+## Deploying the static frontend on Vercel
+
+1. Import this GitHub repository into Vercel.
+2. Set the project root directory to `frontend` and the framework preset to **Other**.
+3. Deploy. Vercel serves the bundled demo catalog and the product-browsing and popular-picks pages.
+
+The static frontend does not need a backend URL or database. It displays the
+sample catalog from `frontend/demo-products.csv`; its recommendations are ranked
+by the sample products' ratings. Personalized recommendations and features such
+as login, cart, and checkout still require the Spring backend.
+
 ## Database configuration
 
 The application connects to a local MySQL database named `recommender_db` by default.
